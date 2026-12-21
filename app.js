@@ -453,7 +453,7 @@
         else { s.ox = s.oy = s.vx = s.vy = s.r = s.vr = 0; }
       }
       if (this.fadeIn) { this.alpha = Math.min(1, this.alpha + dt * 1.6); if (this.alpha >= 1) this.fadeIn = false; else moving = true; }
-      if (!moving && this.hold <= 0) { this.settled = true; this.alpha = 1; }
+      if (!moving && this.hold <= 0) { this.settled = true; this.alpha = 1; if (this.introNow && this.introDone && !this.coverDone) { this.coverDone = true; dispatchEvent(new Event('coverdone')); } }
     }
 
     toLocal(cx, cy) {
@@ -463,7 +463,7 @@
 
     /* il puntatore sfiora: le schegge vicine si scostano appena */
     onMove(e) {
-      if (!this.ready || !this.visible || reduce || !fine) return;
+      if (!this.ready || !this.visible || reduce) return;
       const p = this.toLocal(e.clientX, e.clientY);
       const R = Math.max(this.sw, this.sh) * .13;
       const near = p.x > -R && p.x < this.sw + R && p.y > -R && p.y < this.sh + R;
@@ -537,6 +537,15 @@
   $$('.shatter').forEach(el => new Shatter(el));
   new MutationObserver(() => Shatter.all.forEach(s => s.applyTheme())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   addEventListener('pointermove', e => { for (const s of Shatter.all) s.onMove(e); }, { passive: true });
+  /* telefono: trascinare il dito su un disegno lo scompone come il puntatore del mouse e NON conta come tocco (niente esplosione al rilascio) */
+  let down = null, dragged = false;
+  addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; dragged = false; }, { passive: true, capture: true });
+  addEventListener('pointermove', e => { if (down && !dragged && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) dragged = true; }, { passive: true, capture: true });
+  addEventListener('click', e => {
+    if (!dragged) return;
+    dragged = false;
+    if (e.target.closest && e.target.closest('.shatter')) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) for (const s of Shatter.all) if (!s.settled) Shatter.wake(s);
   });
@@ -624,7 +633,7 @@
           const cx = w / 2, cy = h / 2, r2 = mul(seed + 7), amp = Math.min(w, h) * (lite ? .035 : .02), ph = r2() * 6.28, fq = .07 + r2() * .06;
           crum = pts.map((q, n) => {
             const k = (lite ? .07 : .05) + (lite ? .11 : .085) * Math.abs(Math.sin(n * fq * (lite ? 1.9 : 1) + ph)) + .03 * Math.abs(Math.sin(n * fq * 2.7 + ph * 1.7));
-            return [cx + (q[0] - cx) * (1 - k) + (r2() - .5) * amp * .6, cy + (q[1] - cy) * (1 - k * 1.2) + (r2() - .5) * amp * .6];
+            return [cx + (q[0] - cx) * (1 - k) + (r2() - .5) * amp * (lite ? 1.7 : .6), cy + (q[1] - cy) * (1 - k * 1.2) + (r2() - .5) * amp * (lite ? 1.7 : .6)];
           });
         }
         paper._geo = { flat: pts, crum };
@@ -638,44 +647,52 @@
     });
   })();
 
-  /* pieghe della carta stropicciata: facce triangolari chiare/scure + segni di piega, cotte una volta in una piastrella */
+  /* carta stropicciata: mappa di rilievo con centinaia di pieghe sovrapposte (onde triangolari periodiche a tre scale),
+     illuminata da una luce radente. Dà facce di luce/ombra irregolari e rughe fini; si ripete senza giunture. Cotta una volta, a riposo. */
   (function () {
-    const S = lite ? 320 : 520, n = 10, rnd = (() => { let s = 4242; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-    const cv = document.createElement('canvas'); cv.width = cv.height = S;
-    const g = cv.getContext('2d'), cell = S / n, P = [];
-    for (let j = 0; j <= n; j++) { P[j] = []; for (let i = 0; i <= n; i++) {
-      const edgeX = i === 0 || i === n, edgeY = j === 0 || j === n;
-      P[j][i] = [i * cell + (edgeX ? 0 : (rnd() - .5) * cell * .95), j * cell + (edgeY ? 0 : (rnd() - .5) * cell * .95)];
-    } }
-    const tris = [];
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const a = P[j][i], b = P[j][i + 1], c = P[j + 1][i + 1], d = P[j + 1][i];
-      if (rnd() < .5) tris.push([a, b, c], [a, c, d]); else tris.push([a, b, d], [b, c, d]);
-    }
-    for (const t of tris) {
-      const light = rnd() < .5, al = .05 + Math.pow(rnd(), 1.6) * .4, col = light ? '255,255,255' : '58,40,110';
-      const v = t[(rnd() * 3) | 0], o = t[0] === v ? t[1] : t[0];
-      const gr = g.createLinearGradient(v[0], v[1], (t[0][0] + t[1][0] + t[2][0]) / 3 * 2 - v[0], (t[0][1] + t[1][1] + t[2][1]) / 3 * 2 - v[1]);
-      gr.addColorStop(0, 'rgba(' + col + ',' + al + ')'); gr.addColorStop(1, 'rgba(' + col + ',' + al * .15 + ')');
-      g.beginPath(); g.moveTo(t[0][0], t[0][1]); g.lineTo(t[1][0], t[1][1]); g.lineTo(t[2][0], t[2][1]); g.closePath();
-      g.fillStyle = gr; g.fill();
-    }
-    g.lineWidth = 1; g.lineCap = 'round';
-    for (const t of tris) for (let k = 0; k < 3; k++) {
-      const p = t[k], q = t[(k + 1) % 3];
-      g.strokeStyle = 'rgba(58,40,110,.22)'; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke();
-      g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.moveTo(p[0] + .9, p[1] + .9); g.lineTo(q[0] + .9, q[1] + .9); g.stroke();
-    }
-    for (let k = 0; k < 7; k++) {                       // pieghe lunghe, spezzate: attraversano più facce
-      let x = rnd() * S, y = rnd() * S, ang = rnd() * 6.28;
-      for (let s = 0; s < 4; s++) {
-        const len = S * (.12 + rnd() * .2), nx = x + Math.cos(ang) * len, ny = y + Math.sin(ang) * len;
-        g.strokeStyle = 'rgba(58,40,110,.28)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke();
-        g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 1, y + 1); g.lineTo(nx + 1, ny + 1); g.stroke();
-        x = nx; y = ny; ang += (rnd() - .5) * 1.1;
-      }
-    }
-    cv.toBlob(b => { if (b) document.documentElement.style.setProperty('--tex-crease', 'url(' + URL.createObjectURL(b) + ')'); });
+    const bake = () => {
+      const dk = document.documentElement.dataset.theme === 'dark';   // tema scuro: facce grigio antracite, non lilla
+      const S = lite ? 420 : 560;
+      const cv = document.createElement('canvas'); cv.width = cv.height = S;
+      const g = cv.getContext('2d');
+      let seed = 4242; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const LX = -.62, LY = -.55, LZ = .56;                       // luce radente, dall'alto a sinistra
+      /* maglia periodica di vertici con altezza casuale: ogni triangolo e' una faccetta piana, la sua luce dipende
+         dalla normale, quindi facce vicine hanno chiari/scuri coerenti e le pieghe sono creste nette */
+      const mesh = (G, amp, aMax, lineA) => {
+        const c = S / G, V = [];
+        for (let j = 0; j < G; j++) for (let i = 0; i < G; i++)
+          V.push([(i + .5 + (rnd() - .5) * .95) * c, (j + .5 + (rnd() - .5) * .95) * c, (rnd() - .5) * amp * c]);
+        const v = (i, j) => V[((j % G) + G) % G * G + ((i % G) + G) % G];
+        const draw = (p0, p1, p2) => {
+          const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2], wx = p2[0] - p0[0], wy = p2[1] - p0[1], wz = p2[2] - p0[2];
+          let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+          const m = Math.hypot(nx, ny, nz) || 1, l = (nx * LX + ny * LY + nz * LZ) / m - .5;   // >0 chiaro, <0 scuro
+          const al = Math.min(aMax, Math.abs(l) * aMax * 2.4);
+          g.fillStyle = dk ? (l > 0 ? 'rgba(168,175,186,' + (al * .6).toFixed(3) + ')' : 'rgba(6,7,9,' + (al * 1.05).toFixed(3) + ')') : (l > 0 ? 'rgba(255,255,255,' + al.toFixed(3) + ')' : 'rgba(72,52,130,' + (al * .78).toFixed(3) + ')');
+          g.strokeStyle = dk ? 'rgba(6,7,9,' + (lineA * 1.1).toFixed(3) + ')' : 'rgba(72,52,130,' + (lineA * .8).toFixed(3) + ')'; g.lineWidth = 1;
+          for (let oy = -S; oy <= S; oy += S) for (let ox = -S; ox <= S; ox += S) {
+            const xs = [p0[0] + ox, p1[0] + ox, p2[0] + ox], ys = [p0[1] + oy, p1[1] + oy, p2[1] + oy];
+            if (Math.max(...xs) < -2 || Math.min(...xs) > S + 2 || Math.max(...ys) < -2 || Math.min(...ys) > S + 2) continue;
+            g.beginPath(); g.moveTo(xs[0], ys[0]); g.lineTo(xs[1], ys[1]); g.lineTo(xs[2], ys[2]); g.closePath(); g.fill(); g.stroke();
+          }
+        };
+        for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+          const a0 = v(i, j), a1 = v(i + 1, j), a2 = v(i, j + 1), a3 = v(i + 1, j + 1);
+          const A = [a0, a1, a2, a3].map((p, k) => [p[0] + (k & 1 ? (i + 1 >= G ? S : 0) : 0) - 0, p[1] + (k & 2 ? (j + 1 >= G ? S : 0) : 0), p[2]]);
+          // coordinate non avvolte: sposta di una tessera i vertici oltre il bordo
+          const fix = (p, di, dj) => [p[0] + (i + di >= G ? S : 0), p[1] + (j + dj >= G ? S : 0), p[2]];
+          const P0 = fix(a0, 0, 0), P1 = fix(a1, 1, 0), P2 = fix(a2, 0, 1), P3 = fix(a3, 1, 1);
+          if (rnd() < .5) { draw(P0, P1, P2); draw(P1, P3, P2); } else { draw(P0, P1, P3); draw(P0, P3, P2); }
+        }
+      };
+      mesh(lite ? 9 : 11, 2.6, .4, .26);                          // grandi pieghe
+      mesh(lite ? 20 : 25, 2.2, .22, .15);                        // pieghe medie
+      mesh(lite ? 40 : 52, 1.8, .12, .07);                       // rughe fini
+      cv.toBlob(b => { if (b) document.documentElement.style.setProperty('--tex-crease', 'url(' + URL.createObjectURL(b) + ')'); });
+    };
+    (window.requestIdleCallback || (f => setTimeout(f, 400)))(bake, { timeout: 1500 });
+    new MutationObserver(() => setTimeout(bake, 60)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   })();
 
   /* disegni in bianco e nero: ingrandimento a passi + curva dei livelli, per bordi netti invece di sfocati */
@@ -911,7 +928,7 @@
       if (key === s.key) return; s.key = key;
       const p = s.p;
       if (c <= .001) {
-        p.style.transform = ''; p.style.willChange = ''; p.style.removeProperty('--c');
+        p.style.transform = ''; p.style.willChange = ''; p.style.removeProperty('--c'); p.style.opacity = ''; p.style.visibility = ''; s.cv = s.cq = null;
         if (s.paper._flatPoly) s.paper.style.setProperty('--clip', s.paper._flatPoly);
         return;
       }
@@ -923,9 +940,18 @@
       p.style.transformOrigin = '50% ' + oy.toFixed(1) + '%';
       p.style.transform = 'perspective(' + (lite ? 900 : 1500) + 'px) translate3d(0,' + ty.toFixed(1) + 'px,0) rotateX(' + rx.toFixed(2) + 'deg) ' + (lite ? 'skewX(' + ((s.ce - s.cx) * -2.2).toFixed(2) + 'deg) ' : '') + 'scale(' + sc.toFixed(4) + ',' + scy.toFixed(4) + ') rotate(' + rz.toFixed(3) + 'deg)';
       p.style.willChange = 'transform';
-      p.style.setProperty('--c', c.toFixed(3));
+      if (lite) {                                        // telefono: le tavole piu' lontane (molto accartocciate) sfumano e spariscono, niente fogli sgualciti in fondo/in cima allo schermo
+        const t = clamp((c - .55) / .32, 0, 1), op = 1 - t * t * (3 - 2 * t);
+        p.style.opacity = op < .995 ? op.toFixed(3) : '';
+        p.style.visibility = op < .01 ? 'hidden' : '';
+      }
+      const cv = Math.min(c, .66);                         // oltre .66 testo, ombre e piega fine non cambiano piu': niente ricalcoli di stile
+      if (s.cv !== cv.toFixed(3)) { s.cv = cv.toFixed(3); p.style.setProperty('--c', s.cv); }
       const g = s.paper._geo;
-      if (g && g.crum) s.paper.style.setProperty('--clip', poly(g, c));
+      if (g && g.crum) {                                 // bordo strappato: su telefono si ridisegna a gradini di .015 (meno ripitture, stesso aspetto)
+        const q = lite ? Math.round(c / .015) * .015 : c;
+        if (s.cq !== q) { s.cq = q; s.paper.style.setProperty('--clip', poly(g, q)); }
+      }
     }
     let raf = 0, lastT = 0;
     function frame(now) {
@@ -951,6 +977,41 @@
     addEventListener('resize', () => { placeProbes(); schedule(); });
     addEventListener('load', () => { placeProbes(); schedule(); });
   })();
+
+  /* telefono: la pagina non scorre finche' l'animazione d'ingresso della copertina non e' finita (rete di sicurezza: 7 s) */
+  const lockedAtStart = lite && !reduce && scrollY < 40;
+  if (lockedAtStart) {
+    document.documentElement.classList.add('scrolllock');
+    const stop = e => e.preventDefault();
+    addEventListener('touchmove', stop, { passive: false });
+    let freed = false;
+    const unlock = () => {
+      if (freed) return; freed = true;
+      document.documentElement.classList.remove('scrolllock');
+      removeEventListener('touchmove', stop);
+      dispatchEvent(new Event('scrollfree'));
+    };
+    addEventListener('coverdone', () => setTimeout(unlock, 250), { once: true });
+    setTimeout(unlock, 7000);
+  }
+
+  /* telefono: piccolo aiuto iniziale sopra la pagina (che sfuma); sparisce alla prima interazione */
+  if (lite && !reduce) {
+    const help = document.createElement('div');
+    help.className = 'helpov'; help.setAttribute('role', 'status');
+    help.innerHTML = '<div class="helpov-card"><span class="helpov-demo" aria-hidden="true"><i></i></span><b>Trascina il dito sull\u2019immagine</b><small>le schegge si muovono con te \u00b7 tocca per farla esplodere</small></div>';
+    document.body.appendChild(help);
+    let gone = false;
+    const off = () => {
+      if (gone) return; gone = true;
+      help.classList.remove('on'); setTimeout(() => help.remove(), 500);
+      removeEventListener('pointerdown', off, true); removeEventListener('scroll', onScr);
+    };
+    const onScr = () => { if (scrollY > 40) off(); };
+    addEventListener('pointerdown', off, { capture: true, passive: true });
+    addEventListener('scroll', onScr, { passive: true });
+    setTimeout(() => { if (!gone && scrollY < 40) help.classList.add('on'); }, 900);   // compare insieme all'animazione d'ingresso, a ogni apertura
+  }
 
   // barra di avanzamento
   const bar = $('.progress i');
