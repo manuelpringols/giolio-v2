@@ -612,15 +612,18 @@
         }
         if (lite) {                                       // pochi punti: niente bordo irregolare
           pts.length = 0;
-          if (!flip) pts.push([0, 0], [w, 0], [w, h], [f, h], [0, h - f]);
-          else pts.push([0, 0], [w, 0], [w, h - f], [w - f, h], [0, h]);
+          const base = !flip ? [[0, 0], [w, 0], [w, h], [f, h], [0, h - f]] : [[0, 0], [w, 0], [w, h - f], [w - f, h], [0, h]];
+          for (let i = 0; i < base.length; i++) {          // lati suddivisi: servono punti da spostare per il bordo strappato
+            const p0 = base[i], p1 = base[(i + 1) % base.length], n = Math.max(1, Math.round(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 34));
+            for (let k = 0; k < n; k++) pts.push([p0[0] + (p1[0] - p0[0]) * k / n, p0[1] + (p1[1] - p0[1]) * k / n]);
+          }
         }
         const poly = arr => 'polygon(' + arr.map(q => q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px').join(',') + ')';
         let crum = null;
-        if (!lite) {                                      // foglio accartocciato: bordo che rientra a lobi irregolari
-          const cx = w / 2, cy = h / 2, r2 = mul(seed + 7), amp = Math.min(w, h) * .02, ph = r2() * 6.28, fq = .07 + r2() * .06;
+        {                                                 // foglio accartocciato: bordo che rientra a lobi irregolari
+          const cx = w / 2, cy = h / 2, r2 = mul(seed + 7), amp = Math.min(w, h) * (lite ? .035 : .02), ph = r2() * 6.28, fq = .07 + r2() * .06;
           crum = pts.map((q, n) => {
-            const k = .05 + .085 * Math.abs(Math.sin(n * fq + ph)) + .03 * Math.abs(Math.sin(n * fq * 2.7 + ph * 1.7));
+            const k = (lite ? .07 : .05) + (lite ? .11 : .085) * Math.abs(Math.sin(n * fq * (lite ? 1.9 : 1) + ph)) + .03 * Math.abs(Math.sin(n * fq * 2.7 + ph * 1.7));
             return [cx + (q[0] - cx) * (1 - k) + (r2() - .5) * amp * .6, cy + (q[1] - cy) * (1 - k * 1.2) + (r2() - .5) * amp * .6];
           });
         }
@@ -913,16 +916,16 @@
         return;
       }
       if (c < .6) p.classList.add('seen');
-      const sc = 1 - c * (lite ? .12 : .15), scy = 1 - c * (lite ? .06 : .09);
-      const ty = s.ce * (lite ? 38 : 60) - s.cx * (lite ? 26 : 44);
-      const rx = s.ce * 10 - s.cx * 9, rz = (s.cx - s.ce) * 1.1;
+      const sc = 1 - c * (lite ? .17 : .15), scy = 1 - c * (lite ? .08 : .09);
+      const ty = s.ce * (lite ? 46 : 60) - s.cx * (lite ? 32 : 44);
+      const rx = s.ce * (lite ? 14 : 10) - s.cx * (lite ? 12 : 9), rz = (s.cx - s.ce) * (lite ? 1.6 : 1.1);
       const oy = s.ce + s.cx > 0 ? s.cx / (s.ce + s.cx) * 100 : 0;
       p.style.transformOrigin = '50% ' + oy.toFixed(1) + '%';
-      p.style.transform = (lite ? '' : 'perspective(1500px) ') + 'translate3d(0,' + ty.toFixed(1) + 'px,0) ' + (lite ? 'skewX(' + ((s.ce - s.cx) * -1.6).toFixed(2) + 'deg) ' : 'rotateX(' + rx.toFixed(2) + 'deg) ') + 'scale(' + sc.toFixed(4) + ',' + scy.toFixed(4) + ') rotate(' + rz.toFixed(3) + 'deg)';
+      p.style.transform = 'perspective(' + (lite ? 900 : 1500) + 'px) translate3d(0,' + ty.toFixed(1) + 'px,0) rotateX(' + rx.toFixed(2) + 'deg) ' + (lite ? 'skewX(' + ((s.ce - s.cx) * -2.2).toFixed(2) + 'deg) ' : '') + 'scale(' + sc.toFixed(4) + ',' + scy.toFixed(4) + ') rotate(' + rz.toFixed(3) + 'deg)';
       p.style.willChange = 'transform';
       p.style.setProperty('--c', c.toFixed(3));
       const g = s.paper._geo;
-      if (!lite && g && g.crum) s.paper.style.setProperty('--clip', poly(g, c));
+      if (g && g.crum) s.paper.style.setProperty('--clip', poly(g, c));
     }
     let raf = 0, lastT = 0;
     function frame(now) {

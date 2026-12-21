@@ -839,3 +839,17 @@ main { position: relative; }
   opacity: max(0, calc((var(--c, 0) - .3) * 1.7));
 }
 .lite .paper .crease::after { background-size: 130px 130px; }
+
+/* pieghe che non dipendono da un'immagine (sul telefono la texture potrebbe non caricarsi): fasce diagonali chiare/scure a più angoli */
+.paper .crease {
+  background:
+    var(--tex-crease, none) 0 0 / 520px 520px repeat,
+    linear-gradient(115deg, rgba(255,255,255,.42) 0 9%, rgba(70,50,130,.22) 9% 20%, transparent 20% 38%, rgba(255,255,255,.38) 38% 50%, rgba(70,50,130,.24) 50% 63%, transparent 63% 100%) 0 0 / 150px 190px,
+    linear-gradient(32deg, rgba(70,50,130,.2) 0 12%, transparent 12% 30%, rgba(255,255,255,.4) 30% 42%, rgba(70,50,130,.18) 42% 55%, transparent 55% 100%) 40px 20px / 210px 160px;
+}
+.lite .paper .crease {
+  background:
+    var(--tex-crease, none) 0 0 / 300px 300px repeat,
+    linear-gradient(115deg, rgba(255,255,255,.45) 0 9%, rgba(70,50,130,.26) 9% 20%, transparent 20% 38%, rgba(255,255,255,.4) 38% 50%, rgba(70,50,130,.28) 50% 63%, transparent 63% 100%) 0 0 / 110px 140px,
+    linear-gradient(32deg, rgba(70,50,130,.24) 0 12%, transparent 12% 30%, rgba(255,255,255,.42) 30% 42%, rgba(70,50,130,.22) 42% 55%, transparent 55% 100%) 30px 16px / 150px 120px;
+}
