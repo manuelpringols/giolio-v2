@@ -1017,7 +1017,7 @@
     const onScr = () => { if (scrollY > 40) off(); };
     addEventListener('pointerdown', off, { capture: true, passive: true });
     addEventListener('scroll', onScr, { passive: true });
-    const showHelp = () => setTimeout(() => { if (!gone && scrollY < 40) help.classList.add('on'); }, 1250);   // 1,5 s dopo la fine dell'animazione principale (lo sblocco arriva 250 ms dopo)
+    const showHelp = () => setTimeout(() => { if (!gone && scrollY < 40) help.classList.add('on'); }, 750);   // 1 s dopo la fine dell'animazione principale (lo sblocco arriva 250 ms dopo)
     if (lockedAtStart) addEventListener('scrollfree', showHelp, { once: true }); else showHelp();
   }
 
