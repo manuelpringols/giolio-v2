@@ -1017,8 +1017,8 @@
     const onScr = () => { if (scrollY > 40) off(); };
     addEventListener('pointerdown', off, { capture: true, passive: true });
     addEventListener('scroll', onScr, { passive: true });
-    const showHelp = () => setTimeout(() => { if (!gone && scrollY < 40) help.classList.add('on'); }, 750);   // 1 s dopo la fine dell'animazione principale (lo sblocco arriva 250 ms dopo)
-    if (lockedAtStart) addEventListener('scrollfree', showHelp, { once: true }); else showHelp();
+    const showHelp = () => { if (!gone && scrollY < 40) help.classList.add('on'); };   // subito alla fine dell'animazione principale
+    if (lockedAtStart) { addEventListener('coverdone', showHelp, { once: true }); addEventListener('scrollfree', showHelp, { once: true }); } else showHelp();
   }
 
   // barra di avanzamento
