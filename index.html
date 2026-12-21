@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Giovanni Autiero — Portfolio</title>
+  <meta name="description" content="Portfolio 2025 di Giovanni Autiero, grafico e illustratore.">
+  <meta name="theme-color" content="#b9a6d6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;1,300&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem('theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
+</head>
+<body>
+
+<!-- Sfondo: lo stesso gradiente e la stessa trama floreale di sempre -->
+<div class="bg" aria-hidden="true"></div>
+<div class="bg-tex" aria-hidden="true"></div>
+<canvas id="petals" aria-hidden="true"></canvas>
+<div class="progress" aria-hidden="true"><i></i></div>
+
+<!-- Sagoma di petalo riutilizzata nelle decorazioni -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="leaf" viewBox="-1 -1.2 2 2.4">
+      <path d="M0,-1 C0.66,-0.66 0.82,0.08 0.1,1 C0.05,1.1 -0.05,1.1 -0.1,1 C-0.82,0.08 -0.66,-0.66 0,-1Z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <a class="mark" href="#top" aria-label="Torna all'inizio"><span>GA</span></a>
+  <nav aria-label="Sezioni">
+    <a href="#bio"><span>Bio</span></a>
+    <a href="#lavori"><span>Lavori</span></a>
+    <a href="#contatti"><span>Contatti</span></a>
+    <button class="theme" type="button" aria-label="Passa al tema scuro" aria-pressed="false"><span><i></i></span></button>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <h1 class="sr">Giovanni Autiero — Portfolio 2025, grafico e illustratore</h1>
+
+    <div class="hero-grid">
+      <div class="hero-side hero-left" aria-hidden="true">
+        <span class="vert scan">Portfolio 2025</span>
+      </div>
+
+      <div class="hero-art">
+        <div class="halo" aria-hidden="true"></div>
+        <div class="shatter" id="coverArt" data-src="img/cover.png" data-mode="lineart"
+             data-cols="19" data-rows="27" data-scale="2" data-intro
+             style="aspect-ratio:595/842" role="img"
+             aria-label="Copertina del portfolio: ritratto a matita di una ragazza e una creatura fantastica, con la scritta Portfolio, Grafico Illustratore">
+          <canvas></canvas>
+        </div>
+      </div>
+
+      <div class="hero-side hero-right">
+        <ol class="index">
+          <li><a href="#bio"><b>01</b> Bio</a></li>
+          <li><a href="#ioggi"><b>02</b> Ieri, oggi, domani</a></li>
+          <li><a href="#tassoni"><b>03</b> Tassoni</a></li>
+          <li><a href="#locandine"><b>04</b> Locandine</a></li>
+          <li><a href="#digitali"><b>05</b> Illustrazioni</a></li>
+          <li><a href="#contatti"><b>06</b> Contatti</a></li>
+        </ol>
+        <p class="hint"><i></i><span class="hint-fine">tocca il disegno, prova a disperderlo</span><span class="hint-touch">tocca il disegno</span></p>
+      </div>
+    </div>
+
+    <a class="scroll-cue" href="#bio" aria-label="Scorri verso il basso"><span></span></a>
+  </section>
+
+  <!-- ============ BIO ============ -->
+  <section class="panel bio" id="bio" data-crumple>
+    <span class="tag-n" aria-hidden="true">01</span>
+    <i class="leaf-deco l1"><svg><use href="#leaf"/></svg></i>
+    <i class="leaf-deco l2"><svg><use href="#leaf"/></svg></i>
+    <i class="leaf-deco l3"><svg><use href="#leaf"/></svg></i>
+
+    <figure class="portrait" data-tilt>
+      <div class="portrait-frame">
+        <img src="img/bio-photo.png" width="212" height="282" alt="Ritratto di Giovanni Autiero">
+      </div>
+    </figure>
+
+    <div class="bio-text">
+      <h2 class="scan scan-h">Bio</h2>
+      <span class="dashes" aria-hidden="true"></span>
+      <p><strong>Giovanni Autiero.</strong><br>
+        Nato a Napoli nel 1997, ho frequentato la facoltà di architettura, dove ho appreso fondamenti di grafica, impaginazione e modellazione 3D. Successivamente, mi sono iscritto alla Scuola Internazionale di Comics, dove ho frequentato un corso triennale e un anno supplementare di master di Fumetto.</p>
+      <p>Dal 2020 lavoro come grafico freelance, principalmente a locandine eventi e illustrazioni, sia grafiche, sia disegnate.</p>
+      <p>Dal 2023 lavoro come assistente colorista per il fumettista DC e Marvel Lorenzo Ruggiero. Nel 2025, ho completato il fumetto “Kiimsik”, scritto da Davide Aicardi, attualmente in processo di pubblicazione da parte di GG Studio.</p>
+      <p>Lavorare con le arti visive per me è motivo di profonda soddisfazione, oltre che essere una componente della mia vita che funge da carburante essenziale per i miei stimoli.</p>
+    </div>
+  </section>
+
+  <div id="lavori" class="anchor"></div>
+
+  <!-- ============ IERI, OGGI, DOMANI ============ -->
+  <section class="panel work" id="ioggi" data-crumple>
+    <span class="tag-n" aria-hidden="true">02</span>
+    <i class="leaf-deco l1"><svg><use href="#leaf"/></svg></i>
+    <i class="leaf-deco l2"><svg><use href="#leaf"/></svg></i>
+
+    <header class="work-head" data-reveal>
+      <h2 class="h2">Progettazione <br class="br-d">artistica<span class="bar"></span></h2>
+      <div class="work-copy">
+        <p>Illustrazione digitale realizzata per il menù del ristorante “Ieri, oggi, domani”.</p>
+        <p><strong>Serie di 4 illustrazioni</strong> progettate via digitale e rielaborate in tecnica tradizionale su legno, previa progettazione e realizzazione di arredo da esterno.</p>
+        <p>Progettazione e realizzazione di grafica e packaging di un menù di degustazione a tema, incluso di biglietti da visita fittizi atti a valorizzare il tema cinematografico del locale.</p>
+      </div>
+    </header>
+
+    <div class="mosaic mosaic-ioggi">
+      <figure class="m-finestra" data-reveal data-tilt><button class="zoom" aria-label="Ingrandisci"><img src="img/ioggi-finestra.png" width="252" height="278" alt="Illustrazione per il menù: tre commensali a tavola dietro un sipario rosso" loading="lazy"></button></figure>
+      <figure class="m-menu" data-reveal data-tilt style="--d:.08s"><button class="zoom" aria-label="Ingrandisci"><img src="img/ioggi-menu.png" width="148" height="208" alt="Copertina del menù bordeaux con la scena illustrata" loading="lazy"></button></figure>
+      <figure class="m-ritratto1" data-reveal data-tilt style="--d:.12s"><button class="zoom" aria-label="Ingrandisci"><img data-bw src="img/ioggi-ritratto1.png" width="126" height="160" alt="Ritratto in bianco e nero di una donna con i capelli lunghi, logo Sogno" loading="lazy"></button></figure>
+      <figure class="m-ritratto2" data-reveal data-tilt style="--d:.14s"><button class="zoom" aria-label="Ingrandisci"><img data-bw src="img/ioggi-ritratto2.png" width="126" height="160" alt="Ritratto in bianco e nero di un uomo in smoking con il papillon" loading="lazy"></button></figure>
+      <figure class="m-ritratto3" data-reveal data-tilt style="--d:.16s"><button class="zoom" aria-label="Ingrandisci"><img data-bw src="img/ioggi-ritratto3.png" width="126" height="160" alt="Ritratto in bianco e nero di una donna dai capelli corti" loading="lazy"></button></figure>
+      <figure class="m-ritratto4" data-reveal data-tilt style="--d:.18s"><button class="zoom" aria-label="Ingrandisci"><img data-bw src="img/ioggi-ritratto4.png" width="127" height="162" alt="Ritratto in bianco e nero di un uomo con i baffi" loading="lazy"></button></figure>
+      <figure class="m-botte" data-reveal data-tilt style="--d:.2s"><button class="zoom" aria-label="Ingrandisci"><img src="img/ioggi-botte.png" width="217" height="410" alt="Botte in legno dipinta con il volto di un attore, nel locale" loading="lazy"></button></figure>
+      <figure class="m-locale1" data-reveal data-tilt style="--d:.22s"><button class="zoom" aria-label="Ingrandisci"><img src="img/ioggi-locale1.png" width="127" height="228" alt="Il dehors del ristorante, tavolini bianchi e luci calde" loading="lazy"></button></figure>
+      <figure class="m-locale2" data-reveal data-tilt style="--d:.24s"><button class="zoom" aria-label="Ingrandisci"><img src="img/ioggi-locale2.png" width="145" height="228" alt="Sedie e lampada del dehors al tramonto" loading="lazy"></button></figure>
+      <figure class="m-locale3" data-reveal data-tilt style="--d:.26s"><button class="zoom" aria-label="Ingrandisci"><img src="img/ioggi-locale3.png" width="127" height="228" alt="La botte dipinta davanti all'ingresso del locale" loading="lazy"></button></figure>
+    </div>
+
+    <div class="stage" data-reveal>
+      <div class="stage-label"><span class="scan">Biglietti &amp; menù</span><em>tocca e guarda volare i biglietti</em></div>
+      <div class="shatter" data-src="img/tickets.png" data-mode="knockout" data-cols="12" data-rows="16" data-intro-view
+           style="aspect-ratio:670/911" role="img"
+           aria-label="Collage di biglietti cinematografici, menù e cartelline del ristorante Ieri, oggi, domani">
+        <canvas></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TASSONI ============ -->
+  <section class="panel work" id="tassoni" data-crumple>
+    <span class="tag-n" aria-hidden="true">03</span>
+    <i class="leaf-deco l1"><svg><use href="#leaf"/></svg></i>
+    <i class="leaf-deco l3"><svg><use href="#leaf"/></svg></i>
+
+    <header class="work-head" data-reveal>
+      <h2 class="h2">Poster per <br class="br-d">contest Tassoni<span class="bar"></span></h2>
+      <div class="work-copy">
+        <p>Illustrazioni realizzate sfruttando unicamente l’approccio grafico.</p>
+        <p class="tag">Pubblicate.</p>
+      </div>
+    </header>
+
+    <div class="mosaic mosaic-tassoni">
+      <figure class="t-logo" data-reveal data-tilt><button class="zoom" aria-label="Ingrandisci"><img src="img/tassoni-logo.png" width="520" height="292" alt="Logo Tassoni in verde acqua su fondo rosa, con un busto classico" loading="lazy"></button></figure>
+      <figure class="t-palme" data-reveal data-tilt style="--d:.08s"><button class="zoom" aria-label="Ingrandisci"><img src="img/tassoni-palme.png" width="539" height="304" alt="Poster vaporwave rosa con palme, bottiglia di cedrata e testo giapponese" loading="lazy"></button></figure>
+      <figure class="t-bottiglia" data-reveal data-tilt style="--d:.12s"><button class="zoom" aria-label="Ingrandisci"><img src="img/tassoni-bottiglia.png" width="282" height="516" alt="Bottiglia trasparente rosa su cerchio magenta, con scritta in giapponese" loading="lazy"></button></figure>
+      <figure class="t-tv" data-reveal data-tilt style="--d:.16s"><button class="zoom" aria-label="Ingrandisci"><img src="img/tassoni-tv.png" width="291" height="240" alt="Televisore rosa retrò su sfondo sfumato giallo e viola" loading="lazy"></button></figure>
+    </div>
+  </section>
+
+  <!-- ============ LOCANDINE ============ -->
+  <section class="panel work" id="locandine" data-crumple>
+    <span class="tag-n" aria-hidden="true">04</span>
+    <i class="leaf-deco l2"><svg><use href="#leaf"/></svg></i>
+    <i class="leaf-deco l3"><svg><use href="#leaf"/></svg></i>
+
+    <header class="work-head" data-reveal>
+      <h2 class="h2">Locandine <br class="br-d">evento<span class="bar"></span></h2>
+      <div class="work-copy">
+        <p>Grafiche realizzate utilizzando tecniche diverse, dall’approccio fotografico a quello grafico-illustrativo.</p>
+      </div>
+    </header>
+
+    <div class="mosaic mosaic-loc">
+      <figure class="l-1" data-reveal data-tilt><button class="zoom" aria-label="Ingrandisci"><img src="img/loc1.png" width="186" height="330" alt="Locandina No Sleep Baby, venerdì 5 gennaio, DJ Paox" loading="lazy"></button></figure>
+      <figure class="l-2" data-reveal data-tilt style="--d:.07s"><button class="zoom" aria-label="Ingrandisci"><img src="img/loc2.png" width="186" height="330" alt="Locandina No Sleep Baby, venerdì 26 gennaio, DJ Paox" loading="lazy"></button></figure>
+      <figure class="l-3" data-reveal data-tilt style="--d:.14s"><button class="zoom" aria-label="Ingrandisci"><img src="img/loc3.png" width="149" height="264" alt="Locandina synthwave del DJ set di Paox, sabato 5 maggio" loading="lazy"></button></figure>
+      <figure class="l-4" data-reveal data-tilt style="--d:.1s"><button class="zoom" aria-label="Ingrandisci"><img src="img/loc4.png" width="402" height="280" alt="Invito Andrea's 18th Birthday, sabato 19 novembre, con foglie di palma" loading="lazy"></button></figure>
+      <figure class="l-5" data-reveal data-tilt style="--d:.18s"><button class="zoom" aria-label="Ingrandisci"><img src="img/brunori.png" width="442" height="182" alt="Locandina di una serata live al Brunori Bar, 26 marzo 2025" loading="lazy"></button></figure>
+    </div>
+  </section>
+
+  <!-- ============ ILLUSTRAZIONI DIGITALI ============ -->
+  <section class="panel work" id="digitali" data-crumple>
+    <span class="tag-n" aria-hidden="true">05</span>
+    <i class="leaf-deco l1"><svg><use href="#leaf"/></svg></i>
+    <i class="leaf-deco l2"><svg><use href="#leaf"/></svg></i>
+
+    <header class="work-head" data-reveal>
+      <h2 class="h2">Illustrazioni <br class="br-d">digitali<span class="bar"></span></h2>
+      <div class="work-copy">
+        <p>Illustrazioni eseguite in tecnica digitale per diverse occasioni.</p>
+      </div>
+    </header>
+
+    <div class="mosaic mosaic-dig">
+      <figure class="d-chef" data-reveal data-tilt>
+        <button class="zoom" aria-label="Ingrandisci"><img src="img/chef.png" width="402" height="606" alt="Uno chef che flambé una padella di spaghetti alle vongole" loading="lazy"></button>
+        <figcaption>Concorso “De gustibus” per la Scuola Internazionale di Comics</figcaption>
+      </figure>
+      <figure class="d-tavola" data-reveal data-tilt style="--d:.1s">
+        <button class="zoom" aria-label="Ingrandisci"><img src="img/tavola.png" width="398" height="608" alt="Tavola a fumetti: una mano si protende tra bolle e una pellicola con una brigata di cuochi" loading="lazy"></button>
+        <figcaption>Tavola a fumetti</figcaption>
+      </figure>
+      <figure class="d-drago" data-reveal data-tilt style="--d:.05s">
+        <button class="zoom" aria-label="Ingrandisci"><img src="img/drago.png" width="452" height="578" alt="Un drago viola e blu tra le rocce e oggetti sospesi" loading="lazy"></button>
+        <figcaption>Illustrazioni per il gioco di carte “Let’s roll!”</figcaption>
+      </figure>
+      <figure class="d-zombie" data-reveal data-tilt style="--d:.15s">
+        <button class="zoom" aria-label="Ingrandisci"><img src="img/zombie.png" width="447" height="440" alt="Una figura fasciata con il volto coperto avanza tra ombre verdi" loading="lazy"></button>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ CONTATTI ============ -->
+  <section class="panel contact" id="contatti" data-crumple>
+    <span class="tag-n" aria-hidden="true">06</span>
+    <i class="leaf-deco l1"><svg><use href="#leaf"/></svg></i>
+    <i class="leaf-deco l2"><svg><use href="#leaf"/></svg></i>
+    <i class="leaf-deco l3"><svg><use href="#leaf"/></svg></i>
+
+    <h2 class="thanks scan"><span>Grazie</span> <span>per la tua</span> <span>attenzione!</span></h2>
+
+    <p class="year scan">Portfolio 2025</p>
+    <span class="dashes center" aria-hidden="true"></span>
+
+    <div class="contacts">
+      <span class="scan label">Contatti:</span>
+      <ul>
+        <li>
+          <a href="mailto:gioautieroart@gmail.com">gioautieroart@gmail.com
+            <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="21" rx="2"/><path d="M2 3l14 11L30 3M2 22l10-9M30 22l-10-9"/></svg>
+          </a>
+        </li>
+        <li>
+          <a href="https://www.instagram.com/gioautierostuff/" target="_blank" rel="noopener">@gioautierostuff
+            <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="7"/><circle cx="14" cy="14" r="5.6"/><circle cx="21" cy="7" r="1.2"/></svg>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>Giovanni Autiero · Portfolio 2025</span>
+</footer>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Anteprima" hidden>
+  <button class="lb-close" aria-label="Chiudi">×</button>
+  <button class="lb-nav lb-prev" aria-label="Precedente">‹</button>
+  <figure>
+    <img alt="">
+    <figcaption></figcaption>
+  </figure>
+  <button class="lb-nav lb-next" aria-label="Successiva">›</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
