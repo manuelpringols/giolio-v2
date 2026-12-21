@@ -282,7 +282,7 @@ a { color: inherit; }
 .leaf-deco svg {
   position: absolute; width: var(--s, 38px); height: calc(var(--s, 38px) * 1.2);
   left: calc(var(--s, 38px) / -2); top: calc(var(--s, 38px) * -.6);
-  fill: var(--c, var(--violet)); opacity: var(--o, .85);
+  fill: var(--lc, var(--violet)); opacity: var(--o, .85);
   transform: rotate(var(--rot, 20deg));
   animation: sway var(--t, 7s) ease-in-out infinite alternate;
   transition: transform .5s var(--ease), opacity .5s;
@@ -290,9 +290,9 @@ a { color: inherit; }
 }
 .leaf-deco:hover svg { transform: rotate(calc(var(--rot, 20deg) + 40deg)) scale(1.4); }
 .leaf-deco.gone svg { transform: scale(0) rotate(160deg); opacity: 0; }
-.l1 { left: 4%; top: 1.4%; --s: 30px; --rot: -28deg; --c: #7b5cc4; }
-.l2 { right: 3.5%; bottom: 2%; --s: 46px; --rot: 34deg; --c: #9b7ed2; --t: 9s; }
-.l3 { right: 8%; top: 1%; --s: 22px; --rot: 62deg; --c: #5b3f9c; --t: 6s; }
+.l1 { left: 4%; top: 1.4%; --s: 30px; --rot: -28deg; --lc: #7b5cc4; }
+.l2 { right: 3.5%; bottom: 2%; --s: 46px; --rot: 34deg; --lc: #9b7ed2; --t: 9s; }
+.l3 { right: 8%; top: 1%; --s: 22px; --rot: 62deg; --lc: #5b3f9c; --t: 6s; }
 .panel > .l1 { left: 4%; top: -14px; }
 @keyframes sway { from { translate: -3px 0; } to { translate: 4px 7px; } }
 
@@ -904,3 +904,23 @@ main { position: relative; }
 
 /* telefono: scorrimento bloccato finche' l'animazione d'ingresso non e' finita */
 html.scrolllock, html.scrolllock body { overflow: hidden; touch-action: none; overscroll-behavior: none; }
+
+/* testi e decori restano nascosti finche' il foglio non si apre: pieni solo quando e' quasi disteso (c < .04), spariti gia' a c > .22 */
+.lite .panel[style*="--c"] > :not(.paper):not([data-reveal]) { opacity: clamp(0, calc((.3 - var(--c, 0)) / .24), 1) !important; }
+.lite .panel[style*="--c"] > [data-reveal] { filter: opacity(clamp(0, calc((.3 - var(--c, 0)) / .24), 1)) !important; }
+
+/* telefono: niente sfarfallio a scatti dei titoli quando il foglio si distende */
+.lite .seen .scan { animation: none; }
+
+/* ---------- telefono: prestazioni e copertina piu' grande ---------- */
+/* sfondo del documento non "fixed": su iOS un background-attachment fixed sul root si ridipinge a ogni fotogramma di scorrimento.
+   Lo sfondo fisso vero e' gia' dato da .bg; questo serve solo all'area di sovrascorrimento. */
+html.lite { background-attachment: scroll; }
+html.lite[data-theme="dark"] { background-attachment: scroll; }
+/* durante la dissolvenza dei contenuti (foglio quasi disteso) i livelli vengono promossi: la GPU applica l'opacita', niente ripittura delle immagini */
+.lite .panel[style*="--c"] > [data-reveal] { will-change: filter; }
+.lite .panel[style*="--c"] > :not(.paper):not([data-reveal]) { will-change: opacity; }
+/* copertina: piu' grande, esce un po' dai margini (+12%) */
+@media (max-width: 820px) and (hover: none) {
+  .hero-art { width: 112%; justify-self: center; }
+}

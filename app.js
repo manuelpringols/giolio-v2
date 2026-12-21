@@ -556,7 +556,7 @@
     const leaf = e.target.closest && e.target.closest('.leaf-deco');
     if (leaf) {
       const r = leaf.getBoundingClientRect();
-      Petals.burst(r.left, r.top, 9, 1.1, getComputedStyle(leaf).getPropertyValue('--c').trim() || undefined);
+      Petals.burst(r.left, r.top, 9, 1.1, getComputedStyle(leaf).getPropertyValue('--lc').trim() || undefined);
       leaf.classList.add('gone');
       setTimeout(() => leaf.classList.remove('gone'), 2600);
       return;
@@ -899,8 +899,15 @@
       p._refresh = () => { s.key = ''; schedule(); };
       return s;
     });
-    const placeProbes = () => { for (const s of S) { s.probe.style.top = s.p.offsetTop + 'px'; s.probe.style.height = s.p.offsetHeight + 'px'; } };
-    const smooth = lite ? (t => t * .6 + (t * t * (3 - 2 * t)) * .4) : (t => t * t * (3 - 2 * t));
+    let docH = 0;
+    /* geometria in cache: niente letture di layout (getBoundingClientRect/scrollHeight) a ogni fotogramma di scorrimento */
+    const placeProbes = () => {
+      for (const s of S) { s.probe.style.top = s.p.offsetTop + 'px'; s.probe.style.height = s.p.offsetHeight + 'px'; }
+      const mt = mainEl.getBoundingClientRect().top + scrollY;
+      for (const s of S) { s.pt = mt + s.p.offsetTop; s.pb = s.pt + s.p.offsetHeight; }
+      docH = document.documentElement.scrollHeight;
+    };
+    const smooth = lite ? (t => t * t * t * (t * (6 * t - 15) + 10)) : (t => t * t * (3 - 2 * t));   // telefono: partenza e arrivo a velocita' e accelerazione zero, nessuno scatto quando il foglio si apre o si chiude
     const poly = (g, c) => {
       const f = g.flat, k = g.crum;
       let o = 'polygon(';
@@ -910,11 +917,11 @@
       return o + ')';
     };
     function targets() {
-      const vh = innerHeight, maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+      const vh = innerHeight, sy = scrollY, maxScroll = Math.max(0, docH - vh);
       for (const s of S) {
-        const r = s.probe.getBoundingClientRect();
+        const r = { top: s.pt - sy, bottom: s.pb - sy };
         // le fasce si adattano a quanto la pagina può scorrere: a fine pagina l'ultima tavola deve poter arrivare distesa
-        const restTop = r.top + scrollY - maxScroll, restBottom = r.bottom + scrollY - maxScroll;
+        const restTop = s.pt - maxScroll, restBottom = s.pb - maxScroll;
         const endTop = Math.max(vh * (lite ? .09 : .39), restTop + 6);
         const spanE = Math.max(vh * .2, vh * .97 - endTop);
         const spanX = Math.max(vh * .1, Math.min(vh * (lite ? .86 : .66), restBottom - vh * .02 - 8));
@@ -949,7 +956,7 @@
       if (s.cv !== cv.toFixed(3)) { s.cv = cv.toFixed(3); p.style.setProperty('--c', s.cv); }
       const g = s.paper._geo;
       if (g && g.crum) {                                 // bordo strappato: su telefono si ridisegna a gradini di .015 (meno ripitture, stesso aspetto)
-        const q = lite ? Math.round(c / .015) * .015 : c;
+        const q = lite ? Math.round(c / .01) * .01 : c;
         if (s.cq !== q) { s.cq = q; s.paper.style.setProperty('--clip', poly(g, q)); }
       }
     }
@@ -958,7 +965,7 @@
       raf = 0;
       const dt = Math.min(.05, (now - lastT) / 1000) || .016; lastT = now;
       targets();
-      const k = 1 - Math.exp(-dt * 15);                  // inerzia: segue la velocità di scorrimento
+      const k = 1 - Math.exp(-dt * (lite ? 22 : 15));                  // inerzia: segue la velocità di scorrimento
       let busy = false;
       for (const s of S) {
         s.ce += (s.te - s.ce) * k; s.cx += (s.tx - s.cx) * k;
